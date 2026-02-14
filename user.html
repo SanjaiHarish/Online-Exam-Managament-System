@@ -1,0 +1,400 @@
+<title>User Details</title>
+
+    <style><!doctype html>
+<html lang="en">
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #e8ebec84;
+            background-size: cover;
+            background-position: center;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input[type="text"], input[type="date"], input[type="email"], input[type="number"], select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #studentBtn {
+            background-color: #da1e31; /* Red color */
+        }
+
+        #teacherBtn {
+            background-color: #4d10e9; /* Teacher button color */
+        }
+
+        button:hover {
+            background-color: #eb0505; /* Changed hover color for Student button */
+        }
+
+        .password-field {
+            display: none;
+            margin-bottom: 20px;
+        }
+
+        .table-container {
+            display: none; /* Hide table by default */
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px; /* Space between buttons */
+        }
+
+        .modal-body .inputField > div {
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <section class="p-3">
+        <div class="row">
+            <div class="col-12 text-center button-group">
+                <button id="studentBtn" class="btn" onclick="showStudentForm()">Student</button>
+                <button id="teacherBtn" class="btn" onclick="showTeacherPassword()">Teacher</button>
+            </div>
+        </div>
+
+        <div class="password-field" id="passwordField">
+            <label for="teacherPassword">Enter Password:</label>
+            <input type="password" id="teacherPassword" class="form-control">
+            <button onclick="checkPassword()" class="btn btn-primary mt-2">Submit</button>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <button class="btn btn-primary newUser" data-bs-toggle="modal" data-bs-target="#userForm" style="display: none;" id="enterDetailsBtn">Enter User Details <i class="bi bi-people"></i></button>
+            </div>
+        </div>
+
+        <div class="table-container" id="tableContainer">
+            <div class="row">
+                <div class="col-12">
+                    <table class="table table-striped table-hover mt-3 text-center table-bordered">
+                        <thead>
+                            <tr>
+                    
+                                <th>S.No</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Date of Birth</th>
+                                <th>College</th>
+                                <th>District</th>
+                                <th>Branch</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="data"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-3">
+            <button id="startExamBtn" class="btn btn-success" style="display: none;" onclick="startExam()">Start Exam</button>
+        </div>
+    </section>
+
+    <!-- Modal Form for User Details -->
+    <div class="modal fade" id="userForm">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Fill User Form</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form action="#" id="myForm">
+                        <div class="text-center mb-3">
+                            <label for="imgInput" class="upload">
+                                <input type="file" name="" id="imgInput" style="display: none;" accept="image/*" onchange="previewImage(event)">
+                                <img src="pro.jpg" alt="" id="previewImg" width="200" height="200" class="img-thumbnail" style="cursor: pointer;" onclick="document.getElementById('imgInput').click();">
+                            </label>
+                        </div>
+                        <div class="inputField">
+                            <div>
+                                <label for="name">Name:</label>
+                                <input type="text" id="name" class="form-control" required>
+                            </div>
+                            <div>
+                                <label for="age">Age:</label>
+                                <input type="number" id="age" class="form-control" readonly required>
+                            </div>
+                            <div>
+                                <label for="dob">Date of Birth:</label>
+                                <input type="date" id="dob" class="form-control" required onchange="calculateAge()">
+                            </div>
+                            <div>
+                                <label for="college">College:</label>
+                                <input type="text" id="college" class="form-control" required>
+                            </div>
+                            <div>
+                                <label for="district">District:</label>
+                                <select id="district" class="form-select" required>
+                                    <option value="" disabled selected>Select District</option>
+                                    <option value="Ariyalur">Ariyalur</option>
+                                    <option value="Chennai">Chennai</option>
+                                    <option value="Coimbatore">Coimbatore</option>
+                                    <option value="Cuddalore">Cuddalore</option>
+                                    <option value="Dharmapuri">Dharmapuri</option>
+                                    <option value="Dindigul">Dindigul</option>
+                                    <option value="Erode">Erode</option>
+                                    <option value="Kanchipuram">Kanchipuram</option>
+                                    <option value="Kanniyakumari">Kanniyakumari</option>
+                                    <option value="Karur">Karur</option>
+                                    <option value="Madurai">Madurai</option>
+                                    <option value="Nagapattinam">Nagapattinam</option>
+                                    <option value="Namakkal">Namakkal</option>
+                                    <option value="Nilgiris">Nilgiris</option>
+                                    <option value="Perambalur">Perambalur</option>
+                                    <option value="Ramanathapuram">Ramanathapuram</option>
+                                    <option value="Salem">Salem</option>
+                                    <option value="Sivagangai">Sivagangai</option>
+                                    <option value="Thanjavur">Thanjavur</option>
+                                    <option value="Tiruchirappalli">Tiruchirappalli</option>
+                                    <option value="Theni">Theni</option>
+                                    <option value="Tirunelveli">Tirunelveli</option>
+                                    <option value="Tirupattur">Tirupattur</option>
+                                    <option value="Vellore">Vellore</option>
+                                    <option value="Viluppuram">Viluppuram</option>
+                                    <option value="Virudhunagar">Virudhunagar</option>
+                                    <option value="Krishnagiri">Krishnagiri</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="branch">Branch:</label>
+                                <select id="branch" class="form-select" required>
+                                    <option value="" disabled selected>Select Branch</option>
+                                    <option value="AUTO">AUTO</option>
+                                    <option value="AIML">AIML</option>
+                                    <option value="IT">IT</option>
+                                    <option value="MECH">MECH</option>
+                                    <option value="CSE">CSE</option>
+                                    <option value="CIVIL">CIVIL</option>
+                                    <option value="EEE">EEE</option>
+                                    <option value="ECE">ECE</option>
+                                    <option value="ML">ML</option>
+                                    <option value="AI">AI</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="email">Email:</label>
+                                <input type="email" id="email" class="form-control" required>
+                            </div>
+                            <div>
+                                <label for="phone">Phone:</label>
+                                <input type="text" minlength="10" maxlength="15" id="phone" class="form-control" required>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" form="myForm" class="btn btn-primary submit">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Option 1: Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+
+    <script>
+        var form = document.getElementById("myForm"),
+            imgInput = document.getElementById("imgInput"),
+            previewImg = document.getElementById("previewImg"),
+            userName = document.getElementById("name"),
+            age = document.getElementById("age"),
+            dob = document.getElementById("dob"),
+            college = document.getElementById("college"),
+            district = document.getElementById("district"),
+            branch = document.getElementById("branch"),
+            email = document.getElementById("email"),
+            phone = document.getElementById("phone"),
+            submitBtn = document.querySelector(".submit"),
+            userInfo = document.getElementById("data"),
+            newUserBtn = document.querySelector(".newUser"),
+            passwordField = document.getElementById("passwordField"),
+            tableContainer = document.getElementById("tableContainer"),
+            enterDetailsBtn = document.getElementById("enterDetailsBtn"),
+            startExamBtn = document.getElementById("startExamBtn");
+
+        let getData = localStorage.getItem('userProfile') ? JSON.parse(localStorage.getItem('userProfile')) : [];
+        let isEdit = false, editId;
+        const passwordCorrect = "IRTT@23"; // Replace with your actual password
+
+        function showStudentForm() {
+            enterDetailsBtn.style.display = "block"; // Show enter details button
+            passwordField.style.display = "none"; // Hide password field
+            tableContainer.style.display = "none"; // Hide table
+            startExamBtn.style.display = "block"; // Show start exam button
+        }
+
+        function showTeacherPassword() {
+            enterDetailsBtn.style.display = "none"; // Hide enter details button
+            passwordField.style.display = "block"; // Show password field
+            tableContainer.style.display = "none"; // Hide table
+            startExamBtn.style.display = "none"; // Hide start exam button
+        }
+
+        function checkPassword() {
+            const password = document.getElementById("teacherPassword").value;
+            if (password === passwordCorrect) {
+                passwordField.style.display = "none"; // Hide password field
+                tableContainer.style.display = "block"; // Show table container
+                showInfo(); // Update the table to reflect changes
+            } else {
+                alert("Incorrect password!");
+            }
+        }
+
+        function showInfo() {
+            userInfo.innerHTML = ''; // Clear existing data
+            getData.forEach((element, index) => {
+                let actions = `
+                    <button class="btn btn-primary" onclick="editInfo(${index}, '${element.picture}', '${element.employeeName}', '${element.employeeAge}', '${element.dob}', '${element.college}', '${element.district}', '${element.branch}', '${element.employeeEmail}', '${element.employeePhone}')" data-bs-toggle="modal" data-bs-target="#userForm"><i class="bi bi-pencil-square"></i></button>
+                    <button class="btn btn-danger" onclick="deleteInfo(${index})"><i class="bi bi-trash"></i></button>
+                `;
+                userInfo.innerHTML += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${element.employeeName}</td>
+                        <td>${element.employeeAge}</td>
+                        <td>${element.dob}</td>
+                        <td>${element.college}</td>
+                        <td>${element.district}</td>
+                        <td>${element.branch}</td>
+                        <td>${element.employeeEmail}</td>
+                        <td>${element.employeePhone}</td>
+                        <td>${actions}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function calculateAge() {
+            const dobValue = new Date(dob.value);
+            const today = new Date();
+            let ageValue = today.getFullYear() - dobValue.getFullYear();
+            const monthDiff = today.getMonth() - dobValue.getMonth();
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dobValue.getDate())) {
+                ageValue--;
+            }
+            age.value = ageValue;
+        }
+
+        function editInfo(index, pic, name, age, dob, college, district, branch, email, phone) {
+            isEdit = true;
+            editId = index;
+            previewImg.src = pic;
+            userName.value = name;
+            age.value = age;
+            dob.value = dob;
+            college.value = college;
+            district.value = district;
+            branch.value = branch;
+            email.value = email;
+            phone.value = phone;
+
+            submitBtn.innerText = "Update";
+        }
+
+        function deleteInfo(index) {
+            if (confirm("Are you sure want to delete?")) {
+                getData.splice(index, 1);
+                localStorage.setItem("userProfile", JSON.stringify(getData));
+                showInfo();
+            }
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // Check if user details already exist
+            const existingUser = getData.find(user => user.employeeEmail === email.value || user.employeePhone === phone.value);
+            if (existingUser) {
+                alert("User details already exist with this Email or Phone number.");
+                return;
+            }
+
+            const information = {
+                picture: previewImg.src === undefined ? "pro.jpg" : previewImg.src,
+                employeeName: userName.value,
+                employeeAge: age.value,
+                dob: dob.value,
+                college: college.value,
+                district: district.value,
+                branch: branch.value,
+                employeeEmail: email.value,
+                employeePhone: phone.value,
+                isNewUser: true // Initially mark as a new user
+            };
+
+            if (!isEdit) {
+                getData.push(information);
+            } else {
+                isEdit = false;
+                getData[editId] = information;
+            }
+
+            localStorage.setItem('userProfile', JSON.stringify(getData));
+            showInfo();
+            form.reset();
+            previewImg.src = "pro.jpg";
+            alert("Successfully submitted!"); // Alert after successful submission
+        });
+
+        function previewImage(event) {
+            const reader = new FileReader();
+            reader.onload = function(){
+                previewImg.src = reader.result;
+            }
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        function startExam() {
+            window.location.href = 'gpswelcome.html'; // Redirect to the exam page
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <style>
+        body {
+            background-image: url('mm.jpg');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: rgba(254, 249, 252, 0.56);
+        }
+        .login-container {
+            width: 400px;
+            background-color: rgba(251, 250, 250, 0.8);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        h1 {
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        .login-btn {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background-color: #9903f6;
+            color: white;
+            margin-top: 10px;
+        }
+        .login-btn:hover {
+            background-color: #fd04a6;
+        }
+        .register-link {
+            text-align: center;
+            margin-top: 15px;
+        }
+        .register-link a {
+            color: red;
+            text-decoration: none;
+        }
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+        .toggle-user {
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container" id="loginContainer">
+        <h1 id="formTitle">Login</h1>
+        <div class="toggle-user">
+            <button onclick="showLoginForm('student')">Student Login</button>
+            <button onclick="showLoginForm('teacher')">Teacher Login</button>
+        </div>
+        
+        <form id="loginForm" style="display: none;">
+            <div class="input-group">
+                <label for="user_id">Register Number</label>
+                <input type="text" id="user_id" name="user_id" required pattern="\d{12}" title="Please enter a 12-digit number">
+            </div>
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}" title="Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character">
+            </div>
+            <button type="button" class="login-btn" onclick="login('student')">Login</button>
+        </form>
+        
+        <form id="newUserForm" style="display: none;">
+            <div class="input-group">
+                <label for="college_code">College Code</label>
+                <input type="text" id="college_code" name="college_code" required>
+            </div>
+            <div class="input-group">
+                <label for="teacher_password">Password</label>
+                <input type="password" id="teacher_password" name="teacher_password" required>
+            </div>
+            <button type="button" class="login-btn" onclick="login('teacher')">Login</button>
+        </form>
+    </div>
+
+    <script>
+        const userCredentials = {
+            students: [
+                { userId: '731123205018', password: 'Gowsik@2006' },
+                { userId: '731123205042', password: 'Harish@2006' },
+                { userId: '731123205035', password: 'Praveen@2006' }
+            ],
+            teachers: { collegeCode: '7311', password: 'GCEE@23' }
+        };
+
+        function showLoginForm(userType) {
+            const loginForm = document.getElementById("loginForm");
+            const newUserForm = document.getElementById("newUserForm");
+            const formTitle = document.getElementById("formTitle");
+
+            if (userType === 'student') {
+                loginForm.style.display = "block";
+                newUserForm.style.display = "none";
+                formTitle.textContent = "Student Login";
+            } else {
+                loginForm.style.display = "none";
+                newUserForm.style.display = "block";
+                formTitle.textContent = "Teacher Login";
+            }
+        }
+
+        function login(userType) {
+            let userId, password;
+            if (userType === 'student') {
+                userId = document.getElementById("user_id").value;
+                password = document.getElementById("password").value;
+
+                const student = userCredentials.students.find(student => student.userId === userId && student.password === password);
+                if (student) {
+                    alert("Logged in successfully!");
+                    window.location.href = "gpsdetails.html";
+                } else {
+                    alert("Invalid User ID or Password.");
+                }
+            } else {
+                userId = document.getElementById("college_code").value;
+                password = document.getElementById("teacher_password").value;
+
+                if (userId === userCredentials.teachers.collegeCode && password === userCredentials.teachers.password) {
+                    alert("Logged in successfully!");
+                    window.location.href = "gpsdetails.html";
+                } else {
+                    alert("Invalid College Code or Password.");
+                }
+            }
+        }
+    </script>
+</body>
+</html>

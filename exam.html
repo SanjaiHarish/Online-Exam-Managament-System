@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Examination</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f2f2;
+            background-image: url('ss.jpg');
+            background-size: cover;
+            background-position: center;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 100px auto;
+            background-color: #cd942269;
+            padding: 40px;
+            border-radius: 40px;
+            box-shadow: 0 0 10px rgba(243, 243, 244, 0.332);
+        }
+        h2 {
+            text-align: center;
+        }
+        .question {
+            margin-bottom: 40px;
+        }
+        .options ul {
+            list-style-type: none;
+            padding: 10;
+        }
+        .options ul li {
+            margin-bottom: 20px;
+        }
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        #timer {
+            font-size: 20px;
+            text-align: right;
+            margin-bottom: 20px;
+        }
+        .btn {
+            background-color: blue; /* Set background color to blue */
+            color: white; /* Text color to white for contrast */
+            border: none; /* Remove border */
+            border-radius: 5px; /* Add border radius for rounded corners */
+            padding: 10px 20px; /* Padding for button */
+            cursor: pointer; /* Change cursor to pointer */
+            font-size: 16px; /* Font size */
+        }
+        .btn:hover {
+            background-color: darkblue; /* Darker blue on hover */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>GPS DEVOPS EXAM</h1>
+        <div id="timer">Time: <span id="time">02:00</span></div>
+        
+        <div id="question-container" class="question"></div>
+        
+        <div class="options">
+            <ul id="options-list"></ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <button id="prev-btn" class="btn" onclick="prevQuestion()">Previous</button>
+            <button id="next-btn" class="btn" onclick="nextQuestion()">Next</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { question: "1. What is DevOps?", options: ["A methodology", "A tool", "A programming language", "An operating system"], answer: "A methodology" },
+            { question: "2. What is Git?", options: ["Database","Version Control System", "Operating System", "Programming Language"], answer: "Version Control System" },
+            { question: "3. What does CI stand for?", options: ["Continuous Integration", "Continuous Improvement", "Continuous Inspection", "Continuous Interface"], answer: "Continuous Integration" },
+            { question: "4. What is the primary purpose of a CI/CD pipeline?", options: ["To write code","To automate testing and deployment", "To manage servers", "To monitor performance"], answer: "To automate testing and deployment" },
+            { question: "5. Which tool is commonly used for container orchestration?", options: ["Docker", "Kubernetes", "Jenkins", "Git"], answer: "Kubernetes" }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        const totalQuestions = questions.length;
+
+        function loadQuestion() {
+            const questionElement = document.getElementById('question-container');
+            const optionsList = document.getElementById('options-list');
+            const currentQuestion = questions[currentQuestionIndex];
+
+            questionElement.innerHTML = currentQuestion.question;
+            optionsList.innerHTML = '';
+
+            currentQuestion.options.forEach((option) => {
+                const li = document.createElement('li');
+                li.innerHTML = `<label><input type="radio" name="option" value="${option}"> ${option}</label>`;
+                optionsList.appendChild(li);
+            });
+
+            document.getElementById('prev-btn').style.display = currentQuestionIndex === 0 ? 'none' : 'inline-block';
+            document.getElementById('next-btn').innerText = currentQuestionIndex === totalQuestions - 1 ? 'Finish' : 'Next';
+        }
+
+        function nextQuestion() {
+            const selectedOption = document.querySelector('input[name="option"]:checked');
+            if (selectedOption) {
+                userAnswers[currentQuestionIndex] = selectedOption.value;
+                if (currentQuestionIndex < totalQuestions - 1) {
+                    currentQuestionIndex++;
+                    loadQuestion();
+                } else {
+                    finishExam();
+                }
+            } else {
+                alert("Please select an option.");
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        function finishExam() {
+            let score = 0;
+            for (let i = 0; i < totalQuestions; i++) {
+                if (userAnswers[i] === questions[i].answer) {
+                    score++;
+                }
+            }
+            const percentage = (score / totalQuestions) * 100;
+            const userName = localStorage.getItem('userName'); // Get user name from local storage
+            // Redirect to results page with name and score
+            window.location.href = `gpscertificate.html?name=${encodeURIComponent(userName)}&score=${percentage.toFixed(2)}`;
+        }
+
+        window.onload = function () {
+            loadQuestion();
+            startTimer(2); // Start 2-minute countdown
+        };
+
+        // Timer function
+        function startTimer(minutes) {
+            let timeRemaining = minutes * 60;
+            const timerDisplay = document.getElementById('time');
+
+            const timerInterval = setInterval(function () {
+                const minutesLeft = Math.floor(timeRemaining / 60);
+                const secondsLeft = timeRemaining % 60;
+
+                timerDisplay.innerText = `${minutesLeft}:${secondsLeft < 10 ? '0' : ''}${secondsLeft}`;
+
+                if (timeRemaining > 0) {
+                    timeRemaining--;
+                } else {
+                    clearInterval(timerInterval);
+                    finishExam(); // Finish the exam when time is up
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
